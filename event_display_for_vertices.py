@@ -56,10 +56,6 @@ if (vtxID == selected_HS_vtx_id):
 else :
     print("This is PU vertex")
 
-# Get the vertex z-coordinate
-print("isHS =",my_branches.RecoVtx_isHS[event_num][vtxID] , " isPU =",my_branches.RecoVtx_isPU[event_num][vtxID])
-
-
 closest_vertices = []
 reco_vertices = []
 for idx, z in enumerate(my_branches.RecoVtx_z[event_num]):
@@ -69,11 +65,6 @@ for idx, z in enumerate(my_branches.RecoVtx_z[event_num]):
         closest_vertices.append((idx, z, diff))
 
 closest_vertices.sort(key=lambda x: x[2])
-# Display the closest vertices
-for idx, z, diff in closest_vertices:
-    #print(f"Vertex ID: {idx}, Z: {z}, Difference from vtx_z: {diff}")
-    if (idx==selected_HS_vtx_id):
-        print("closest HS vertex# :", idx)
     
 truth_vertices = []
 for idx, z in enumerate(my_branches.TruthVtx_z[event_num]):
@@ -188,8 +179,6 @@ for idx in connected_tracks:
     #track_info.append(compute_track_line(track_pT, track_eta, track_phi, vtx_z, z0, status))
 
     
-print("number of HS tracks : ", num_HS_tracks)
-
 # Plot the graph
 plt.figure(figsize=(12, 6))
 
