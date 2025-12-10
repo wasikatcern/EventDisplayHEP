@@ -45,12 +45,6 @@ for idx, z in enumerate(my_branches.RecoVtx_z[event_num]):
             selected_HS_vtx_id = idx
             max_sumpt = my_branches.RecoVtx_sumPt2[event_num][idx]
 
-# Print the selected vertex and its sumpt value
-if selected_HS_vtx_id is not None:
-    print("Evt# ", event_num, f" Selected Vertex ID: {selected_HS_vtx_id}")
-else:
-    print("No vertices found within the specified range.")
-
 if (vtxID == selected_HS_vtx_id):
     print("This is HS vertex")
 else :
@@ -75,7 +69,6 @@ for idx, z in enumerate(my_branches.TruthVtx_z[event_num]):
 
 # Get the tracks connected to the selected vertex
 connected_tracks = my_branches.RecoVtx_track_idx[event_num][vtxID]
-#print("no. of tracks:", len(my_branches.RecoVtx_track_idx[event_num][vtxID]))
 
 track_info = []
 jet_info = []
