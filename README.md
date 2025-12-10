@@ -4,4 +4,5 @@
 
  python event_display_for_vertices.py --event_num 1 --vtxID 0
 
+ ( This event display was developed for ATLAS High luminosity tracking & vertex selection studies: https://cds.cern.ch/record/2945732 .)
  
