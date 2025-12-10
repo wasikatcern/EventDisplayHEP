@@ -1,5 +1,6 @@
 ####################################################################
 ######## Event display code for vertices ###########################
+######## Developed by: Wasikul Islam & Ariel Schwartzman #############
 ######## Contact for comments to wasikul.islam@cern.ch #############
 ####################################################################
 
@@ -40,18 +41,13 @@ my_track_z0=[]
 for idx, z in enumerate(my_branches.RecoVtx_z[event_num]):
     if abs(z - truth_z) <= 5:
         sumpt_value = my_branches.RecoVtx_sumPt2[event_num][idx]
-        #print("reco vertex within 5 mm of truth z : ", z, "vtx id:", idx, "sumpt :", sumpt_value, "|(z - truth_z)| :", abs(z - truth_z))
         if  sumpt_value > max_sumpt:
             selected_HS_vtx_id = idx
             max_sumpt = my_branches.RecoVtx_sumPt2[event_num][idx]
-            
-print(f"python event_display_for_vertices.py --event_num {event_num} --vtxID {selected_HS_vtx_id}")
-
 
 # Print the selected vertex and its sumpt value
 if selected_HS_vtx_id is not None:
     print("Evt# ", event_num, f" Selected Vertex ID: {selected_HS_vtx_id}")
-    #print(f"Sumpt of Selected Vertex: {max_sumpt}")
 else:
     print("No vertices found within the specified range.")
 
@@ -127,6 +123,23 @@ for idx in connected_tracks:
         trackPT = 0
         jet_pt_05_rpt = 0
         jet_pt_01_rpt = 0
+
+        for q in range(len(my_branches.AntiKt4EMTopoJets_track_idx[event_num][j])):
+            # Track selection cuts
+            jdx = my_branches.AntiKt4EMTopoJets_track_idx[event_num][j][q]
+            p2 = abs(1 / my_branches.Track_qOverP[event_num][jdx])
+            eta2 = -log(tan(my_branches.Track_theta[event_num][jdx] / 2))
+            track_pT2 = p2 / cosh(eta2)
+            pt2 = track_pT2 / 1000
+    
+            delz = my_branches.Track_z0[event_num][jdx] - my_branches.RecoVtx_z[event_num][vtxID]
+            signi_cut = delz / sqrt(my_branches.Track_var_z0[event_num][jdx])
+    
+            if abs(signi_cut) > 3.0:
+                continue
+            trackPT += pt2
+    
+        Rpt = trackPT / my_branches.AntiKt4EMTopoJets_pt[event_num][j]
             
         jet_pt = my_branches.AntiKt4EMTopoJets_pt[event_num][j]
         jet_eta = my_branches.AntiKt4EMTopoJets_eta[event_num][j]
@@ -147,9 +160,7 @@ for idx in connected_tracks:
 
         if jet_tuple not in jet_info:
             jet_info.append(jet_tuple)
-            
-        print("Jet : ", " pt :", jet_pt, "eta :", jet_eta, "isHS :", jet_isHS_size, "Rpt :", Rpt)
-                
+                            
     ####################################################
     ####################################################
     
@@ -248,9 +259,6 @@ for i in range(len(jet_info)):
     isHS = jet_info[i][3]
     Rpt = jet_info[i][6]
     
-    print("jet#", i, "jet_pt:", jet_info[i][0], "isHS:", isHS, "Rpt:", Rpt)
-
-    
     # Condition to filter jets
     if num_HS_tracks > 0 and abs(vtx_z - truth_z) < 2:
         if isHS == 0:
@@ -340,6 +348,4 @@ plt.savefig(f'figures/fig_{event_num}_{vtxID}.png')
 
 print(f"Event display has been saved as figures/fig_{event_num}_{vtxID}.png")
 #plt.show()
-
-
 
