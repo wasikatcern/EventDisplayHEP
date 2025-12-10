@@ -13,11 +13,8 @@ import awkward as ak
 import matplotlib.lines as mlines
 import matplotlib.patches as mpatches
 
-#root_file = uproot.open('CaloTimingNtuple_ttbarSingleLep_FPT_n100_test_20241211.root')
-#root_file = uproot.open('user.scheong.42871997.Output._000050.SuperNtuple.root')
 root_file = uproot.open('user.scheong.42774623.EXT0._000001.CaloTimingNtuple.root')
 tree = root_file["ntuple"]
-
 my_branches = tree.arrays(['TruthVtx_z', 'TruthVtx_isHS','RecoVtx_isHS', 'Track_truthVtx_idx', 'TruthVtx_isHS', 'RecoVtx_isPU', 'RecoVtx_sumPt2', 'RecoVtx_track_idx', 'AntiKt4EMTopoJets_track_idx', 'RecoVtx_z', 'Track_z0', 'Track_qOverP', 'Track_theta', 'Track_phi', 'Track_var_z0', 'AntiKt4EMTopoJets_pt', 'AntiKt4EMTopoJets_eta', 'AntiKt4EMTopoJets_phi', 'AntiKt4EMTopoJets_truthHSJet_idx'])
 
 #############################################################
@@ -38,7 +35,6 @@ truth_z = my_branches.TruthVtx_z[event_num][0]
 selected_HS_vtx_id = None
 max_sumpt = float('-inf')
 my_track_z0=[]
-
 
 # Iterate through the vertex z-values and sumpt values
 for idx, z in enumerate(my_branches.RecoVtx_z[event_num]):
@@ -98,7 +94,6 @@ track_info = []
 jet_info = []
 num_jets = 0
 new_sumpt=0
-sum_pt_W =0
 
 num_HS_tracks=0
 
@@ -110,17 +105,8 @@ for idx in connected_tracks:
     track_phi = my_branches.Track_phi[event_num][idx]
     z0 = track_z0 - vtx_z
     
-    ################################
-    #if (track_pT>25):
-    #    continue
-    ################################
-    
     my_track_z0.append(track_z0)
 
-    ####################################################
-    ### Calculate minDR ################################
-    ####################################################
-    
     minDr = 1000;
     closestJetIndex = -1;
     jpt_val = 0.0;
@@ -141,24 +127,6 @@ for idx in connected_tracks:
         trackPT = 0
         jet_pt_05_rpt = 0
         jet_pt_01_rpt = 0
-
-        for q in range(len(my_branches.AntiKt4EMTopoJets_track_idx[event_num][j])):
-            # Track selection cuts
-            jdx = my_branches.AntiKt4EMTopoJets_track_idx[event_num][j][q]
-            p2 = abs(1 / my_branches.Track_qOverP[event_num][jdx])
-            eta2 = -log(tan(my_branches.Track_theta[event_num][jdx] / 2))
-            track_pT2 = p2 / cosh(eta2)
-            pt2 = track_pT2 / 1000
-    
-            delz = my_branches.Track_z0[event_num][jdx] - my_branches.RecoVtx_z[event_num][vtxID]
-            signi_cut = delz / sqrt(my_branches.Track_var_z0[event_num][jdx])
-    
-            if abs(signi_cut) > 3.0:
-                continue
-            trackPT += pt2
-    
-        Rpt = trackPT / my_branches.AntiKt4EMTopoJets_pt[event_num][j]
-        print("jet#", j, "jet_pt", my_branches.AntiKt4EMTopoJets_pt[event_num][j], "Rpt:", Rpt)
             
         jet_pt = my_branches.AntiKt4EMTopoJets_pt[event_num][j]
         jet_eta = my_branches.AntiKt4EMTopoJets_eta[event_num][j]
@@ -179,57 +147,11 @@ for idx in connected_tracks:
 
         if jet_tuple not in jet_info:
             jet_info.append(jet_tuple)
-        
-        #num_jets += 1  # Increment counter
-        
-        if Rpt < 0.02:
-        #if Rpt < 0.00:
-            continue
             
         print("Jet : ", " pt :", jet_pt, "eta :", jet_eta, "isHS :", jet_isHS_size, "Rpt :", Rpt)
-            
+                
     ####################################################
     ####################################################
-        njets_b2=njets_b2+1
-
-        deta = my_branches.AntiKt4EMTopoJets_eta[event_num][j] - track_eta
-        dphi = my_branches.AntiKt4EMTopoJets_phi[event_num][j] - my_branches.Track_phi[event_num][idx]
-        
-        if dphi > pi:
-            dphi -= 2 * pi
-        Dr = sqrt(deta**2 + dphi**2)
-    
-        # Check if the current jet is closer than the previously found closest jet
-        if Dr < minDr and Dr <= 0.8:
-        #if Dr < minDr:
-            minDr = Dr  # Update minimum Dr
-            closestJetIndex = j  # Update index of closest jet
-            jpt = my_branches.AntiKt4EMTopoJets_pt[event_num][closestJetIndex]
-            jpt_val = jpt
-    
-        jet_pt_01_rpt += my_branches.AntiKt4EMTopoJets_pt[event_num][j]
-        num_jet_match_01 += 1
-    
-        if Rpt > 0.5:
-            jet_pt_05_rpt += my_branches.AntiKt4EMTopoJets_pt[event_num][j]
-            num_jet_match_05 += 1
-            
-    #print(njets_b1, njets_b2)
-    
-    if minDr == 1000:
-        minDr = 1.0
-
-    #print("minDr :", minDr)
-    #print("jpt :", jpt_val)
-
-    pt_W = (track_pT ** 2) * (jpt_val ** 2) / minDr
-    sum_pt_W = sum_pt_W+pt_W
-
-    print("pt_W :", pt_W)
-    
-    ####################################################
-    ####################################################
-    
     
     new_sumpt= new_sumpt + (track_pT ** 2)
 
@@ -255,8 +177,6 @@ for idx in connected_tracks:
     #track_info.append(compute_track_line(track_pT, track_eta, track_phi, vtx_z, z0, status))
 
     
-#print("jet_pt_list size: ", len(jet_pt_list))
-
 print("number of HS tracks : ", num_HS_tracks)
 
 # Plot the graph
@@ -370,7 +290,6 @@ y_coord = 0.9  # Set the y-coordinate for the text annotations
 plt.text(x_coord, y_coord, f"Reco z = {vtx_z:.1f} mm", weight='bold', fontsize=12)
 plt.text(x_coord, y_coord - 0.1, f"Truth z = {truth_z:.1f} mm", weight='bold', fontsize=12)
 plt.text(x_coord, y_coord - 0.2, f"Sum $\\mathbf{{p_T^2}}$ = {new_sumpt:.2e} $\\mathbf{{GeV^2}}$", weight='bold', fontsize=12)
-plt.text(x_coord, y_coord - 0.3, f"Sum $\\mathbf{{p_TW}}$ = {sum_pt_W:.2e} $\\mathbf{{GeV^4}}$", weight='bold', fontsize=12)
     
 ################## Add tracks and jets legend ###################
 
@@ -417,11 +336,9 @@ plt.xlabel('Z [mm]')
 plt.yticks([])
 plt.legend()
 #plt.grid(True)
-#plt.savefig(f'figures/fig_{event_num}_{vtxID}_sumpt2.png')
 plt.savefig(f'figures/fig_{event_num}_{vtxID}.png')
 
 print(f"Event display has been saved as figures/fig_{event_num}_{vtxID}.png")
-
 #plt.show()
 
 
