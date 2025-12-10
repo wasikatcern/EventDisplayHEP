@@ -45,7 +45,7 @@ for idx, z in enumerate(my_branches.RecoVtx_z[event_num]):
             selected_HS_vtx_id = idx
             max_sumpt = my_branches.RecoVtx_sumPt2[event_num][idx]
             
-print(f"python event_display_VBF_R25.py --event_num {event_num} --vtxID {selected_HS_vtx_id}")
+print(f"python event_display_for_vertices.py --event_num {event_num} --vtxID {selected_HS_vtx_id}")
 
 
 # Print the selected vertex and its sumpt value
