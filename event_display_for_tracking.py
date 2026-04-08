@@ -326,7 +326,7 @@ plt.xlabel('Z [mm]')
 plt.yticks([])
 plt.legend()
 #plt.grid(True)
-plt.savefig(f'figures/fig_{event_num}_{vtxID}.png')
+plt.savefig(f'fig_{event_num}_{vtxID}.png')
 
 print(f"Event display has been saved as figures/fig_{event_num}_{vtxID}.png")
 #plt.show()
